@@ -142,6 +142,22 @@ export POSTGRES_DB="${DB_NAME}"
 export POSTGRES_PORT="${DB_PORT}"
 EOF
 
+# Apply Cloud Resource Manager schema + seed data (idempotent).
+# This makes the DB container "self-initializing" for local dev/demo and CI.
+if [ -f "apply_crm_schema.sh" ]; then
+    echo "Applying Cloud Resource Manager schema..."
+    if ! bash apply_crm_schema.sh; then
+        echo "⚠ Cloud Resource Manager schema apply failed (see output above)"
+    fi
+fi
+
+if [ -f "seed_crm_data.sh" ]; then
+    echo "Seeding Cloud Resource Manager demo data..."
+    if ! bash seed_crm_data.sh; then
+        echo "⚠ Cloud Resource Manager seed data insertion failed (see output above)"
+    fi
+fi
+
 echo "PostgreSQL setup complete!"
 echo "Database: ${DB_NAME}"
 echo "User: ${DB_USER}"
